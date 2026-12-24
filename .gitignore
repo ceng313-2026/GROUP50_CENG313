@@ -221,5 +221,6 @@ __marimo__/
 
 # competition data
 data/
+llm-classification-finetuning/
 
 .DS_Store
