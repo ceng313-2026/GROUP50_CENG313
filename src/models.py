@@ -1,6 +1,7 @@
 """Baseline and proposed models."""
 import numpy as np
 import pandas as pd
+from catboost import CatBoostClassifier
 from scipy.sparse import csr_matrix, hstack
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -108,6 +109,24 @@ def combine_sparse_and_dense(A, B, dense_tr: np.ndarray, dense_va: np.ndarray | 
 def build_tfidf_lr(C: float = 0.15, max_iter: int = 1000) -> LogisticRegression:
     """Multinomial logistic regression tuned for high-dimensional sparse TF-IDF matrices."""
     return LogisticRegression(C=C, max_iter=max_iter, solver="lbfgs")
+
+
+def build_catboost(iterations: int = 1500) -> CatBoostClassifier:
+    return CatBoostClassifier(
+        loss_function="MultiClass",
+        iterations=iterations,
+        depth=6,
+        learning_rate=0.06,
+        l2_leaf_reg=20,
+        random_seed=42,
+        verbose=0,
+        allow_writing_files=False,
+    )
+
+
+def blend(proba_first: np.ndarray, proba_second: np.ndarray, weight: float) -> np.ndarray:
+    """Weighted average of two models; weight belongs to the first one."""
+    return weight * proba_first + (1 - weight) * proba_second
 
 
 def evaluate_predictions(y_true: np.ndarray, proba: np.ndarray) -> dict:

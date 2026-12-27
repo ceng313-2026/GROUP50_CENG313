@@ -26,7 +26,7 @@ The downloaded test.csv contains 3 example rows with id, prompt, response_a and 
 ## Approach
 
 - **Assignment 1 (EDA and baseline):** `assignment1_eda_baseline.ipynb`. Data overview and quality checks, exploratory analysis of the target and response lengths, preprocessing, and two baselines (class proportions, and response length with logistic regression).
-- **Assignment 2 (proposed solution):** `assignment2_solution.ipynb`. Engineered text features (`src/data.py`), shared word/bigram TF-IDF + cosine similarity + L2-regularized multinomial logistic regression (`src/models.py`), unified model comparison on the shared `seed=42` split, and detailed error analysis (confusion matrix, calibration, subgroup gains, worst mistakes). CatBoost on text features and final Kaggle submission are in progress.
+- **Assignment 2 (proposed solution):** `assignment2_solution.ipynb`. Engineered text features (`src/data.py`), shared word/bigram TF-IDF + cosine similarity + L2-regularized multinomial logistic regression (`src/models.py`), unified model comparison on the shared `seed=42` split, and detailed error analysis (confusion matrix, calibration, subgroup gains, worst mistakes). CatBoost on the dense features is averaged with the TF-IDF model. The final Kaggle submission is in progress.
 
 ## How to run
 
@@ -55,10 +55,12 @@ All models are evaluated on the exact same stratified 80/20 split of `train.csv`
 | Class proportions (baseline) | 1.0972 | +0.0263 | 34.91% | 1.0525 | 1.0732 | 1.1744 |
 | Response length + LR (baseline) | 1.0709 | 0.0000 | 43.23% | 1.0217 | 1.0343 | 1.1671 |
 | Length + Text features + LR | 1.0610 | −0.0099 | 44.42% | 1.0114 | 1.0226 | 1.1595 |
-| Pure TF-IDF `(1, 2)` 30k + LR (`C=0.15`) | 1.0431 | −0.0278 | 46.67% | 0.9925 | 1.0134 | 1.1333 |
-| **TF-IDF + Cosine + Text & Length + LR (`C=0.1`)** | **1.0291** | **−0.0418** | **48.33%** | **0.9801** | **0.9966** | **1.1204** |
+| Pure TF-IDF `(1, 2)` 30k + LR (`C=0.15`) | 1.0432 | −0.0277 | 46.61% | 0.9924 | 1.0135 | 1.1334 |
+| TF-IDF + Cosine + Text & Length + LR (`C=0.1`) | 1.0291 | −0.0418 | 48.33% | 0.9801 | 0.9966 | 1.1204 |
+| CatBoost (25 dense features) | 1.0333 | −0.0376 | 47.03% | 0.9888 | 0.9938 | 1.1274 |
+| **Blend: 0.4 CatBoost + 0.6 TF-IDF LR** | **1.0235** | **−0.0474** | **49.03%** | **0.9768** | **0.9885** | **1.1152** |
 
-Key takeaways from error analysis (`assignment2_solution.ipynb`):
+Key takeaways from error analysis of the TF-IDF + LR model (`assignment2_solution.ipynb`):
 - Probabilities are well-calibrated across all three classes with no A/B position bias.
 - Improvements hold across every length regime, with the largest gain on equal-length pairs (`1.0973` → `0.9516`, −0.1457) where `cos_ab` separates ties from clear winners.
 - Worst mistakes occur mainly on large length gaps (mean `|a_words - b_words|` = 500 words vs 102 overall) where humans preferred a concise answer over a verbose or off-topic one.
@@ -76,8 +78,9 @@ Key takeaways from error analysis (`assignment2_solution.ipynb`):
 | 13 Nov 2026 | Abdullah | `src/` refactor, README update, Kaggle submission screenshots.          |
 | 23 Dec 2026 | Abdullah | Engineered text features (`unique_ratio`, `repeat_ratio`, `prompt_overlap`, markdown cues) in `src/data.py`. |
 | 24 Dec 2026 | Cemal    | TF-IDF + logistic regression (`src/models.py`), model comparison, error analysis (`assignment2_solution.ipynb`), and README update. |
+| 27 Dec 2026 | Abdullah | CatBoost and blend with TF-IDF + LR (`src/models.py`, `assignment2_solution.ipynb`). |
 
-Next: CatBoost on engineered text features, comparison/blending with TF-IDF + LR on the shared split, and final Kaggle submission.
+Next: final Kaggle submission with the blend.
 
 ## Kaggle submission history
 
