@@ -44,7 +44,7 @@ Both baselines are evaluated with log loss on the same stratified 80/20 split of
 | Class proportions | 1.0972 |
 | Response length + logistic regression | 1.0709 |
 
-Kaggle public score of the submitted length baseline (`kaggle_submission.ipynb`): **1.07607** log loss, close to the validation score of 1.0709. Score evidence: `submissions/`.
+Kaggle public score of the submitted length baseline (`kaggle_submission.ipynb` at tag `assignment1`): **1.07607** log loss, close to the validation score of 1.0709. Score evidence: `submissions/`.
 
 ## Results (Assignment 2 — in progress)
 
@@ -79,14 +79,15 @@ Key takeaways from error analysis of the TF-IDF + LR model (`assignment2_solutio
 | 23 Dec 2026 | Abdullah | Engineered text features (`unique_ratio`, `repeat_ratio`, `prompt_overlap`, markdown cues) in `src/data.py`. |
 | 24 Dec 2026 | Cemal    | TF-IDF + logistic regression (`src/models.py`), model comparison, error analysis (`assignment2_solution.ipynb`), and README update. |
 | 27 Dec 2026 | Abdullah | CatBoost and blend with TF-IDF + LR (`src/models.py`, `assignment2_solution.ipynb`). |
+| 28 Dec 2026 | Abdullah | `kaggle_submission.ipynb` now uses the blend. |
 
-Next: final Kaggle submission with the blend.
+Next: submit the notebook on Kaggle and add the score.
 
 ## Kaggle submission history
 
 | # | Notebook | Model | Public score (log loss) | Evidence |
 |---|---|---|---|---|
-| 1 | `kaggle_submission.ipynb` (Kaggle notebook version 5) | Response length features + logistic regression, fitted on all labelled rows | **1.07607** | `submissions/kaggle_score_public.png`, `submissions/kaggle_notebook_v5.png` |
+| 1 | `kaggle_submission.ipynb` at tag `assignment1` (Kaggle notebook version 5) | Response length features + logistic regression, fitted on all labelled rows | **1.07607** | `submissions/kaggle_score_public.png`, `submissions/kaggle_notebook_v5.png` |
 
 Earlier notebook versions (1 to 4) were development runs on Kaggle and were not submitted. For comparison, our held-out validation log loss for the same model was 1.0709 and a uniform prediction gives ln 3 = 1.0986.
 
