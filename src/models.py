@@ -9,7 +9,7 @@ from sklearn.metrics import accuracy_score, log_loss
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from src.data import join_turns
+from src.data import join_turns, length_features, text_features
 
 
 def class_prior_probs(y_train, n_rows: int, n_classes: int = 3) -> np.ndarray:
@@ -127,6 +127,62 @@ def build_catboost(iterations: int = 1500) -> CatBoostClassifier:
 def blend(proba_first: np.ndarray, proba_second: np.ndarray, weight: float) -> np.ndarray:
     """Weighted average of two models; weight belongs to the first one."""
     return weight * proba_first + (1 - weight) * proba_second
+
+
+def swap_responses(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a copy of df with response_a and response_b swapped."""
+    swapped = df.copy()
+    swapped["response_a"] = df["response_b"]
+    swapped["response_b"] = df["response_a"]
+    return swapped
+
+
+def swap_ab_proba(proba: np.ndarray) -> np.ndarray:
+    """Swap A and B probabilities (cols 0 and 1) while keeping tie (col 2) unchanged."""
+    proba = np.asarray(proba)
+    return proba[:, [1, 0, 2]]
+
+
+def build_blend_inputs(df: pd.DataFrame, vectorizer: TfidfVectorizer, scaler: StandardScaler):
+    """Build [A, B, dense] sparse matrix and scaled 25-feature dense matrix for inference."""
+    P = vectorizer.transform(df["prompt"].map(join_turns).tolist())
+    A = vectorizer.transform(df["response_a"].map(join_turns).tolist())
+    B = vectorizer.transform(df["response_b"].map(join_turns).tolist())
+
+    cos_df = tfidf_cosine_features(P, A, B).reset_index(drop=True)
+    len_df = length_features(df).reset_index(drop=True)
+    txt_df = text_features(df).reset_index(drop=True)
+    dense_df = pd.concat([cos_df, len_df, txt_df], axis=1)
+
+    dense_in = dense_df if hasattr(scaler, "feature_names_in_") else dense_df.to_numpy()
+    D = scaler.transform(dense_in)
+    X_comb = hstack([A, B, csr_matrix(D)], format="csr")
+    return X_comb, D
+
+
+def predict_symmetric(predict_fn, df: pd.DataFrame) -> np.ndarray:
+    """Evaluate predict_fn on (A, B) and swapped (B, A), flip A/B back, and average."""
+    p_normal = predict_fn(df)
+    p_swapped = predict_fn(swap_responses(df))
+    return 0.5 * (p_normal + swap_ab_proba(p_swapped))
+
+
+def predict_blend_symmetric(
+    df: pd.DataFrame,
+    vectorizer: TfidfVectorizer,
+    scaler: StandardScaler,
+    lr_model: LogisticRegression,
+    cat_model: CatBoostClassifier,
+    catboost_weight: float,
+) -> np.ndarray:
+    """A/B-symmetric test-time augmentation for the CatBoost + TF-IDF LR blend."""
+    def _predict_once(frame: pd.DataFrame) -> np.ndarray:
+        X_comb, D = build_blend_inputs(frame, vectorizer, scaler)
+        p_lr = lr_model.predict_proba(X_comb)
+        p_cat = cat_model.predict_proba(D)
+        return blend(p_cat, p_lr, catboost_weight)
+
+    return predict_symmetric(_predict_once, df)
 
 
 def evaluate_predictions(y_true: np.ndarray, proba: np.ndarray) -> dict:
