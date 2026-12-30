@@ -66,6 +66,12 @@ Key takeaways from error analysis of the TF-IDF + LR model (`assignment2_solutio
 - Improvements hold across every length regime, with the largest gain on equal-length pairs (`1.0973` → `0.9516`, −0.1457) where `cos_ab` separates ties from clear winners.
 - Worst mistakes occur mainly on large length gaps (mean `|a_words - b_words|` = 500 words vs 102 overall) where humans preferred a concise answer over a verbose or off-topic one.
 
+### BERT comparison
+
+We reserved the original validation split to train the final logistic regression, so we compared both methods on a separate set of 9,197 rows. The A/B swap blend scored 1.0265 log loss on this split. Adding BERT predictions and length differences reduced it to 1.0168. These scores use a different split from the table above.
+
+See [training instructions](bert/README.md) and the [BERT submission notebook](bert/kaggle_submission.ipynb). The root notebook reproduces the A/B swap baseline.
+
 ## Progress log
 
 | Date        | Who      | What                                                                    |
@@ -82,8 +88,9 @@ Key takeaways from error analysis of the TF-IDF + LR model (`assignment2_solutio
 | 27 Dec 2026 | Abdullah | CatBoost and blend with TF-IDF + LR (`src/models.py`, `assignment2_solution.ipynb`). |
 | 28 Dec 2026 | Abdullah | `kaggle_submission.ipynb` now uses the blend. |
 | 29 Dec 2026 | Cemal    | A/B response-swap TTA (`src/models.py`), validation comparison & model selection (`assignment2_solution.ipynb`), and `kaggle_submission.ipynb` update. |
+| 30 Dec 2026 | Abdullah | Combined BERT with the A/B swap blend and compared both models on the same split. |
 
-Next: submit the notebook on Kaggle and add the score.
+Next: submit `bert/kaggle_submission.ipynb` on Kaggle and add the score.
 
 ## Kaggle submission history
 
@@ -102,6 +109,7 @@ GROUP50_CENG313/
 ├── .gitignore                         data/ is not committed
 ├── assignment1_eda_baseline.ipynb     Assignment 1: EDA and baseline
 ├── assignment2_solution.ipynb         Assignment 2: TF-IDF + LR, model comparison, error analysis
+├── bert/                             BERT training, local comparison and Kaggle notebook
 ├── src/
 │   ├── data.py                        loading, word counts, engineered text features, target, split
 │   ├── models.py                      baselines, TF-IDF + LR models, evaluation & comparison helpers
