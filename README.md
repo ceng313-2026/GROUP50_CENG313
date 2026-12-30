@@ -26,7 +26,7 @@ The downloaded test.csv contains 3 example rows with id, prompt, response_a and 
 ## Approach
 
 - **Assignment 1 (EDA and baseline):** `assignment1_eda_baseline.ipynb`. Data overview and quality checks, exploratory analysis of the target and response lengths, preprocessing, and two baselines (class proportions, and response length with logistic regression).
-- **Assignment 2 (proposed solution):** `assignment2_solution.ipynb`. Engineered text features (`src/data.py`), shared word/bigram TF-IDF + cosine similarity + L2-regularized multinomial logistic regression (`src/models.py`), CatBoost on the 25 dense features blended with the TF-IDF model, A/B response-swap test-time augmentation (TTA), unified model comparison on the shared `seed=42` split, and detailed error analysis. The final Kaggle submission is in progress.
+- **Assignment 2:** `assignment2_solution.ipynb`. Engineered text features (`src/data.py`), shared word/bigram TF-IDF + cosine similarity + L2-regularized multinomial logistic regression (`src/models.py`), CatBoost on the 25 dense features blended with the TF-IDF model, A/B response-swap test-time augmentation (TTA), unified model comparison on the shared `seed=42` split, and detailed error analysis. The [submitted notebook](bert/kaggle_submission.ipynb) combines this blend with BERT and scored **1.01480** on Kaggle.
 
 ## How to run
 
@@ -46,9 +46,9 @@ Both baselines are evaluated with log loss on the same stratified 80/20 split of
 
 Kaggle public score of the submitted length baseline (`kaggle_submission.ipynb` at tag `assignment1`): **1.07607** log loss, close to the validation score of 1.0709. Score evidence: `submissions/`.
 
-## Results (Assignment 2 — in progress)
+## Results (Assignment 2)
 
-All models are evaluated on the exact same stratified 80/20 split of `train.csv` (`random_state=42`, 11,496 validation rows).
+The models in the table below use the same stratified 80/20 split of `train.csv` (`random_state=42`, 11,496 validation rows).
 
 | Model | Validation log loss | vs Length baseline | Accuracy | Loss (A) | Loss (B) | Loss (Tie) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -89,16 +89,18 @@ See [training instructions](bert/README.md) and the [BERT submission notebook](b
 | 28 Dec 2026 | Abdullah | `kaggle_submission.ipynb` now uses the blend. |
 | 29 Dec 2026 | Cemal    | A/B response-swap TTA (`src/models.py`), validation comparison & model selection (`assignment2_solution.ipynb`), and `kaggle_submission.ipynb` update. |
 | 30 Dec 2026 | Abdullah | Combined BERT with the A/B swap blend and compared both models on the same split. |
-
-Next: submit `bert/kaggle_submission.ipynb` on Kaggle and add the score.
+| 30 Dec 2026 | Abdullah | Submitted the BERT blend to Kaggle and recorded the public score. |
 
 ## Kaggle submission history
 
 | # | Notebook | Model | Public score (log loss) | Evidence |
 |---|---|---|---|---|
 | 1 | `kaggle_submission.ipynb` at tag `assignment1` (Kaggle notebook version 5) | Response length features + logistic regression, fitted on all labelled rows | **1.07607** | `submissions/kaggle_score_public.png`, `submissions/kaggle_notebook_v5.png` |
+| 2 | [bert/kaggle_submission.ipynb](bert/kaggle_submission.ipynb) (notebook5c56594ec9, version 1) | A/B swap blend + BERT + length differences | **1.01480** | [Scores](submissions/kaggle_score_assignment2.png), [Notebook](submissions/kaggle_bert_v1.png) |
 
-Earlier notebook versions (1 to 4) were development runs on Kaggle and were not submitted. For comparison, our held-out validation log loss for the same model was 1.0709 and a uniform prediction gives ln 3 = 1.0986.
+Public log loss fell by 0.06127 from Assignment 1 to Assignment 2. Kaggle scored the notebook on hidden test data. [Sample predictions](submissions/sample_predictions.csv) cover only the three visible example rows.
+
+For Assignment 1, earlier notebook versions (1 to 4) were development runs on Kaggle and were not submitted. For comparison, our held-out validation log loss for the same model was 1.0709 and a uniform prediction gives ln 3 = 1.0986.
 
 ## Repository structure
 
@@ -115,5 +117,5 @@ GROUP50_CENG313/
 │   ├── models.py                      baselines, TF-IDF + LR models, evaluation & comparison helpers
 │   └── utils.py                       seeding, submission writing
 ├── data/                              competition data (not committed)
-└── submissions/                       submission file and score screenshots
+└── submissions/                       sample predictions and score screenshots
 ```
